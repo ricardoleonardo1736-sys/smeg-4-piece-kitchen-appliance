@@ -13,7 +13,7 @@
     }(window, document,'script',
     'https://connect.facebook.net/en_US/fbevents.js');
 
-    fbq('init', '1238580704010895');
+    fbq('init', '1135023202767453');
     fbq('track', 'PageView');
     fbq('track', 'ViewContent');
   </script>
@@ -1783,6 +1783,15 @@
 </head>
 
 <body>
+  <!-- Darken pink enamel while preserving neutral chrome and glass. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="black-enamel" color-interpolation-filters="sRGB">
+      <feColorMatrix values="-2.6 3.6 0 0 0
+                             -2.6 3.6 0 0 0
+                             -2.6 3.6 0 0 0
+                              0 0 0 1 0"/>
+    </filter>
+  </svg>
   <noscript><img width="1" height="1" alt="" style="display:none"
     src="https://www.facebook.com/tr?id=1135023202767453&amp;ev=PageView&amp;noscript=1"></noscript>
 
@@ -2404,13 +2413,13 @@ const colourChoices = {
 };
 
 let selectedColour = "cream";
-const images = [
-  { src: colourChoices.cream.src, alt: "SMEG 4-piece kitchen appliance combo in cream" },
-  { src: "smeg-toaster-cream.png", alt: "Cream SMEG two-slice toaster" },
-  { src: "smeg-blender-cream.png", alt: "Cream SMEG countertop blender" },
-  { src: "smeg-mixer-cream.png", alt: "Cream SMEG stand mixer" },
-  { src: "smeg-kettle-cream.png", alt: "Cream SMEG electric kettle" }
+const appliances = [
+  ["toaster", "two-slice toaster"],
+  ["blender", "countertop blender"],
+  ["mixer", "stand mixer"],
+  ["kettle", "electric kettle"]
 ];
+let images = [];
 
 const productImage = document.getElementById("productImage");
 const dots = Array.from(document.querySelectorAll(".dots .dot"));
@@ -2426,10 +2435,18 @@ function chooseColour(colour){
   if(!choice) return;
 
   selectedColour = colour;
-  images[0] = {
-    src: choice.src,
-    alt: `SMEG 4-piece kitchen appliance combo in ${choice.name.toLowerCase()}`
-  };
+  images = [
+    { src: choice.src, alt: `SMEG 4-piece kitchen appliance combo in ${choice.name.toLowerCase()}` },
+    ...appliances.map(([type, label]) => {
+      const simulateBlack = colour === "black" && type !== "mixer";
+      return {
+        src: `smeg-${type}-${simulateBlack ? "pink" : colour}.png`,
+        alt: `${choice.name} SMEG ${label}${simulateBlack ? " (colour simulation)" : ""}`,
+        simulateBlack
+      };
+    })
+  ];
+  dots[0].setAttribute("aria-label", choice.name + " combo");
   selectedColourName.textContent = choice.name;
   addToCartBtn.href = `checkout.html?colour=${encodeURIComponent(colour)}`;
 
@@ -2449,6 +2466,9 @@ function setActive(index){
   currentIndex = (index + images.length) % images.length;
 
   const selectedImage = images[currentIndex];
+  const filter = selectedImage.simulateBlack ? "url(#black-enamel)" : "";
+  productImage.style.filter = filter;
+  document.getElementById("modalImg").style.filter = filter;
   productImage.src = selectedImage.src;
   productImage.alt = selectedImage.alt;
 
